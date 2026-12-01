@@ -3861,7 +3861,7 @@
         // version PUBLICADA y no la que se estaba EJECUTANDO: con el HTML viejo en
         // cache, el header decia una version y corria otra. Imposible darse cuenta
         // de que estabas desactualizado.
-        window.APP_HTML_VERSION = 'v2.47.0';
+        window.APP_HTML_VERSION = 'v2.48.0';
 
         // Escape hatch manual: tocar el numero de version fuerza la actualizacion.
         // Borra SOLO las entradas de navegacion del cache, no todo — purgar el
@@ -7954,7 +7954,7 @@
         // como comprometida (_pujasComprometidas) hasta que la superen; el director cobra al cerrar.
         let _subastas = [];
         let _pujasComprometidas = 0;
-        let _subastasTerminadas = [];   // cerradas o canceladas en los ultimos 7 dias (para ver quien gano)
+        let _subastasTerminadas = [];   // cerradas o canceladas en los ultimos 31 dias (para ver quien gano)
 
         function _rankingSubasta(a) {
             return Object.entries(a.bids || {}).map(([id, b]) => ({ id, name: b.name || id, amount: Number(b.amount) || 0, at: b.at || '' }))
@@ -8275,7 +8275,7 @@
             _pujasComprometidas = _subastas.reduce((s, a) => s + _miReservaSubasta(a, me), 0);
             try {
                 const fin = await getDocs(query(collection(db, 'auctions'), where('directorCode', '==', dc), where('status', 'in', ['closed', 'cancelled'])));
-                const desde = Date.now() - 7 * 864e5;
+                const desde = Date.now() - 31 * 864e5;   // 31 y no 30: de un fin de mes al siguiente
                 _subastasTerminadas = fin.docs.map(d => ({ _id: d.id, ...d.data() }))
                     .filter(a => new Date(a.closedAt || 0).getTime() >= desde)
                     .sort((a, b) => (b.closedAt || '').localeCompare(a.closedAt || ''));
